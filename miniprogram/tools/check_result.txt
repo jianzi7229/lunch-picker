@@ -1,0 +1,83 @@
+=== 1. 页面文件完整性 ===
+=== 2. tabBar 一致性 ===
+=== 3. 页面配置可解析 ===
+=== 4. require 路径 ===
+=== 5. 事件处理函数存在性 ===
+=== 6. WXML 标签 ===
+
+=== 7. 数据文件 ===
+
+=== 8. 零网络请求 ===
+
+=== 9. 无外卖下单跳转 ===
+
+=== 10. 体积 ===
+
+=== 汇总 ===
+  ✅ pages/index/index.js 存在
+  ✅ pages/index/index.wxml 存在
+  ✅ pages/index/index.json 存在
+  ✅ pages/profile/profile.js 存在
+  ✅ pages/profile/profile.wxml 存在
+  ✅ pages/profile/profile.json 存在
+  ✅ pages/history/history.js 存在
+  ✅ pages/history/history.wxml 存在
+  ✅ pages/history/history.json 存在
+  ✅ pages/about/about.js 存在
+  ✅ pages/about/about.wxml 存在
+  ✅ pages/about/about.json 存在
+  ✅ tabBar pages/index/index 在 pages 中
+  ✅ tabBar pages/history/history 在 pages 中
+  ✅ tabBar pages/profile/profile 在 pages 中
+  ✅ pages/index/index.json 可解析
+  ✅ pages/profile/profile.json 可解析
+  ✅ pages/history/history.json 可解析
+  ✅ pages/about/about.json 可解析
+  ✅ pages/about/about.js -> ../../utils/engine.js
+  ✅ pages/history/history.js -> ../../utils/engine.js
+  ✅ pages/history/history.js -> ../../utils/store.js
+  ✅ pages/index/index.js -> ../../utils/engine.js
+  ✅ pages/index/index.js -> ../../utils/store.js
+  ✅ pages/index/index.js -> ../../data/illustrations.js
+  ✅ pages/profile/profile.js -> ../../utils/store.js
+  ✅ pages/profile/profile.js -> ../../utils/engine.js
+  ✅ utils/engine.js -> ../data/lunch-data.js
+  ✅ utils/engine.js -> ../data/photos.js
+  ✅ pages/index/index 处理函数 onToggleAvoid
+  ✅ pages/index/index 处理函数 onRecommend
+  ✅ pages/index/index 处理函数 onGoProfile
+  ✅ pages/index/index 处理函数 onPick
+  ✅ pages/profile/profile 处理函数 onToggleAllergen
+  ✅ pages/profile/profile 处理函数 onToggleTag
+  ✅ pages/profile/profile 处理函数 onToggleCuisine
+  ✅ pages/profile/profile 处理函数 onBudgetChange
+  ✅ pages/profile/profile 处理函数 onQuotaChange
+  ✅ pages/profile/profile 处理函数 onQuotaDishChange
+  ✅ pages/profile/profile 处理函数 onStapleQuotaChange
+  ✅ pages/profile/profile 处理函数 onQuotaWindowTap
+  ✅ pages/profile/profile 处理函数 onQuotaWindowDaysChange
+  ✅ pages/profile/profile 处理函数 onIncludeWeekendChange
+  ✅ pages/profile/profile 处理函数 onToggleMealType
+  ✅ pages/profile/profile 处理函数 onEnergyTap
+  ✅ pages/profile/profile 处理函数 onSexChange
+  ✅ pages/profile/profile 处理函数 onGoAbout
+  ✅ pages/history/history 处理函数 onClear
+  ✅ pages/index/index.wxml 标签平衡
+  ✅ pages/index/index.wxml 无 HTML 标签
+  ✅ pages/profile/profile.wxml 标签平衡
+  ✅ pages/profile/profile.wxml 无 HTML 标签
+  ✅ pages/history/history.wxml 标签平衡
+  ✅ pages/history/history.wxml 无 HTML 标签
+  ✅ pages/about/about.wxml 标签平衡
+  ✅ pages/about/about.wxml 无 HTML 标签
+  ✅ lunch-data.js 存在（不能用 .json，见 README）
+  ✅ 不存在 lunch-data.json（避免误用不会入包的 JSON）
+  ✅ 数据结构含 meta/dishes/recipes
+  ✅ 菜品与组合非空 :: 91 菜品 / 504 组合
+  ✅ 组合引用的菜品都存在
+  ✅ 硬阈值字段齐全
+  ✅ 业务代码无网络请求
+  ✅ 无外卖平台跳转
+  ✅ 主包体积 < 2MB :: 385 KB（已排除开发产物）
+
+通过 65 条，未通过 0 条

@@ -1,0 +1,102 @@
+<view class="container">
+  <!-- 顶部日期分镜条 -->
+  <view class="card">
+    <view class="date-bar">
+      <view class="date-main">{{dateStr}}</view>
+      <view class="date-week">{{weekdayStr}}</view>
+    </view>
+    <view wx:if="{{isWeekend}}" class="muted">
+      {{includeWeekend ? '周末参与去重，今天的记录会算进本周排重。' : '周末不参与工作日去重，今天的记录不会影响周一到周五的排重。'}}
+    </view>
+    <view wx:else class="muted">
+      工作日：本周不重复同一组合，每月每组合最多 {{recipeLimit}} 次。
+    </view>
+  </view>
+
+  <!-- 最近吃过的外卖类型 -->
+  <view class="card">
+    <view class="card-title"><text>最近吃过的类型</text></view>
+    <view wx:if="{{recentTypes.length === 0}}" class="muted">
+      还没有记录。先点一次「给我推荐」，之后这里会列出最近 14 天吃过的类型供你勾选避开。
+    </view>
+    <view wx:else>
+      <view class="muted" style="margin-bottom:16rpx;">今天不想再吃哪一类？可多选，也可以都不选。</view>
+      <view>
+        <view
+          wx:for="{{recentTypes}}"
+          wx:key="meal_type"
+          class="tag {{avoidTypes.indexOf(item.meal_type) >= 0 ? 'tag-on' : ''}}"
+          data-mt="{{item.meal_type}}"
+          bindtap="onToggleAvoid"
+        >{{item.name}} · {{item.count}}次</view>
+      </view>
+      <view wx:if="{{avoidTypes.length > 0}}" class="muted" style="margin-top:8rpx;">
+        本次避开：{{avoidTypes.length}} 类
+      </view>
+    </view>
+  </view>
+
+  <button class="btn-primary" bindtap="onRecommend" loading="{{loading}}">给我推荐</button>
+
+  <!-- 无解诊断 -->
+  <view wx:if="{{error}}" class="card card-error" style="margin-top:28rpx;">
+    <view class="card-title" style="background:#FF4757;color:#fff;"><text>没有合适的选择</text></view>
+    <view style="font-size:26rpx;">{{error}}</view>
+    <button class="btn-ghost" style="margin-top:24rpx;" bindtap="onGoProfile">去调整偏好</button>
+  </view>
+
+  <!-- 推荐结果 -->
+  <view wx:for="{{recs}}" wx:key="id" class="card" style="margin-top:28rpx;">
+    <view class="rec-head">
+      <view class="rank">{{index + 1}}</view>
+      <view class="rec-title">{{item.name}}</view>
+    </view>
+
+    <view style="margin-top:16rpx;">
+      <view class="tag" style="margin:0 12rpx 0 0;">{{item.mealType}}</view>
+      <view wx:if="{{item.generated}}" class="badge badge-gen">程序生成</view>
+      <view style="float:right;"><text class="price">¥{{item.price}}</text></view>
+    </view>
+
+    <view class="divider"></view>
+
+    <!-- 营养数据 -->
+    <view class="nutri">
+      <view class="nutri-item"><view class="nutri-v">{{item.kcal}}</view><view class="nutri-k">热量 kcal</view></view>
+      <view class="nutri-item"><view class="nutri-v">{{item.protein}}</view><view class="nutri-k">蛋白质 g</view></view>
+      <view class="nutri-item"><view class="nutri-v">{{item.fat}}</view><view class="nutri-k">脂肪 g</view></view>
+      <view class="nutri-item"><view class="nutri-v">{{item.carb}}</view><view class="nutri-k">碳水 g</view></view>
+      <view class="nutri-item"><view class="nutri-v">{{item.sodium}}</view><view class="nutri-k">钠 mg</view></view>
+    </view>
+
+    <view class="muted" style="margin-top:16rpx;">{{item.reason}}</view>
+
+    <!-- 小漫画分格：每道菜一格 -->
+    <view class="comic-strip">
+      <view wx:for="{{item.panels}}" wx:for-item="p" wx:key="id" class="comic-panel">
+        <image wx:if="{{p.photo}}" class="comic-photo" src="{{p.photo}}" mode="aspectFill" />
+        <image wx:elif="{{p.art}}" class="comic-art" src="{{p.art}}" mode="aspectFit" />
+        <view class="comic-cap">{{p.name}}</view>
+        <view class="comic-count">{{p.count}}/{{p.limit}}</view>
+      </view>
+    </view>
+    <view class="muted" style="margin-top:10rpx;">
+      格内右下角为本月已出现次数 · 组合 {{item.recipeCount}}/{{item.recipeLimit}}
+    </view>
+
+    <button
+      class="{{pickedId === item.id ? 'btn-ghost' : 'btn-primary'}}"
+      style="margin-top:24rpx;"
+      data-id="{{item.id}}"
+      bindtap="onPick"
+      disabled="{{pickedId === item.id}}"
+    >{{pickedId === item.id ? '已记录' : '就吃这个'}}</button>
+
+    <!-- 旁白 -->
+    <view class="caption">{{item.caption}}</view>
+  </view>
+
+  <view class="foot-note">
+    营养值为按《中国食物成分表》条目与常见外卖份量的人工估算，非实测值，仅供参考。
+  </view>
+</view>

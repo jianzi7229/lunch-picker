@@ -1,0 +1,35 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title"><text>这个工具做什么</text></view>
+    <view>帮你决定今天午餐吃什么。规则是：周一到周五不重复同一组合，组合与单个菜品都受每月次数上限，同时满足营养搭配、预算与忌口。</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>数据说明</text></view>
+    <view>内置 {{dishCount}} 个菜品、{{recipeCount}} 个组合。</view>
+    <view style="margin-top:12rpx;color:#c05621;">
+      营养值为按《中国食物成分表》条目与常见外卖份量的人工估算，非实测值，仅供参考。
+    </view>
+    <view class="muted" style="margin-top:12rpx;">营养规则依据《中国居民膳食指南（2022）》平衡膳食八准则。</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>隐私</text></view>
+    <view>本小程序不发起任何网络请求。你的偏好与点餐记录只保存在本机存储中，不会上传。</view>
+    <view class="muted" style="margin-top:12rpx;">不采集设备信息、位置或任何个人身份数据。</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>不提供</text></view>
+    <view>本工具只帮你做决定，不提供外卖下单或跳转功能。下单请自行在常用平台完成。</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>已知局限</text></view>
+    <view>· 部分组合为程序生成，菜品搭配在真实外卖平台上未必存在，仅作兜底。</view>
+    <view>· 组合以「主食 + 蛋白 + 蔬菜」三件套为主，汤、奶、水果作为配餐项覆盖较少。</view>
+    <view>· 营养数据为估算，不用于医疗或疾病管理用途。</view>
+  </view>
+
+  <view class="muted" style="text-align:center;padding:32rpx 0;">版本 {{version}}</view>
+</view>

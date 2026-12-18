@@ -1,0 +1,307 @@
+/*
+ * 日式漫画风格 · 全局样式
+ *
+ * 风格定位：少年漫分镜感 —— 米白纸底、硬边墨线、网点纸、硬投影、斜切标题条。
+ * 关键手法：
+ *   1. 不用模糊阴影，用「硬投影」（offset + 0 blur）模拟印刷错位
+ *   2. 边框一律实色墨线，不用灰边
+ *   3. 圆角收小，漫画分镜是硬角
+ *   4. 网点纸用 radial-gradient 画，不引入任何图片素材
+ *   5. 标题条斜切 + 黄底，制造分镜标题感
+ *
+ * 全部为 CSS 几何图形与配色，零外部素材、零第三方 IP 元素。
+ */
+
+page {
+  background-color: #FFF8E7;
+  color: #1A1A1A;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.6;
+  /* 网点纸质感：两层错位圆点 */
+  background-image:
+    radial-gradient(rgba(26, 26, 26, 0.055) 1.5rpx, transparent 1.6rpx),
+    radial-gradient(rgba(26, 26, 26, 0.035) 1.5rpx, transparent 1.6rpx);
+  background-size: 24rpx 24rpx, 24rpx 24rpx;
+  background-position: 0 0, 12rpx 12rpx;
+}
+
+.container { padding: 24rpx; }
+
+/* ---------- 分镜卡片 ---------- */
+.card {
+  background: #fff;
+  border: 4rpx solid #1A1A1A;
+  border-radius: 6rpx;
+  padding: 28rpx;
+  margin-bottom: 28rpx;
+  /* 硬投影：模拟印刷套色错位 */
+  box-shadow: 8rpx 8rpx 0 #1A1A1A;
+  position: relative;
+}
+
+/* 卡片右上角网点装饰 */
+.card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 120rpx;
+  height: 120rpx;
+  background-image: radial-gradient(rgba(26, 26, 26, 0.12) 2rpx, transparent 2.2rpx);
+  background-size: 12rpx 12rpx;
+  /* 只覆盖右上角三角区 */
+  -webkit-mask-image: linear-gradient(225deg, #000 0%, transparent 62%);
+  mask-image: linear-gradient(225deg, #000 0%, transparent 62%);
+  pointer-events: none;
+}
+
+/* ---------- 分镜标题条 ---------- */
+.card-title {
+  display: inline-block;
+  font-size: 32rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+  padding: 6rpx 20rpx 6rpx 16rpx;
+  margin-bottom: 20rpx;
+  background: #FFC93C;
+  border: 4rpx solid #1A1A1A;
+  /* 斜切：漫画标题条的经典处理 */
+  transform: skewX(-10deg);
+  box-shadow: 4rpx 4rpx 0 #1A1A1A;
+}
+
+.card-title > text,
+.card-title text { display: inline-block; transform: skewX(10deg); }
+
+.muted { color: #7A6A55; font-size: 24rpx; }
+
+/* ---------- 按钮 ---------- */
+.btn-primary {
+  background: #FF6B35;
+  color: #fff;
+  border: 4rpx solid #1A1A1A;
+  border-radius: 6rpx;
+  font-size: 32rpx;
+  font-weight: 800;
+  letter-spacing: 4rpx;
+  box-shadow: 8rpx 8rpx 0 #1A1A1A;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.btn-primary::after { border: none; }
+
+.btn-primary:active {
+  transform: translate(4rpx, 4rpx);
+  box-shadow: 4rpx 4rpx 0 #1A1A1A;
+}
+
+.btn-ghost {
+  background: #fff;
+  color: #1A1A1A;
+  border: 4rpx solid #1A1A1A;
+  border-radius: 6rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  box-shadow: 6rpx 6rpx 0 #1A1A1A;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.btn-ghost::after { border: none; }
+
+.btn-ghost:active {
+  transform: translate(3rpx, 3rpx);
+  box-shadow: 3rpx 3rpx 0 #1A1A1A;
+}
+
+button[disabled] {
+  background: #E9E2D0 !important;
+  color: #7A6A55 !important;
+  box-shadow: none !important;
+}
+
+/* ---------- 标签（对话气泡感） ---------- */
+.tag {
+  display: inline-block;
+  padding: 6rpx 18rpx;
+  margin: 0 14rpx 14rpx 0;
+  border: 3rpx solid #1A1A1A;
+  border-radius: 6rpx;
+  background: #fff;
+  color: #1A1A1A;
+  font-size: 24rpx;
+  font-weight: 600;
+  box-shadow: 3rpx 3rpx 0 #1A1A1A;
+}
+
+.tag-on {
+  background: #FF6B35;
+  color: #fff;
+}
+
+/* ---------- 拟声词 / 强调贴纸 ---------- */
+.sfx {
+  display: inline-block;
+  font-size: 26rpx;
+  font-weight: 900;
+  color: #FF4757;
+  letter-spacing: 2rpx;
+  transform: rotate(-6deg);
+  text-shadow: 2rpx 2rpx 0 #fff, -2rpx -2rpx 0 #fff, 2rpx -2rpx 0 #fff, -2rpx 2rpx 0 #fff;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2rpx 12rpx;
+  border: 3rpx solid #1A1A1A;
+  background: #FFC93C;
+  font-size: 22rpx;
+  font-weight: 800;
+  transform: rotate(-4deg);
+}
+
+.badge-gen { background: #E9E2D0; color: #7A6A55; }
+
+/* ---------- 布局辅助 ---------- */
+.row { display: flex; align-items: center; justify-content: space-between; }
+.row + .row { margin-top: 20rpx; }
+
+.divider {
+  height: 0;
+  border-top: 3rpx dashed rgba(26, 26, 26, 0.25);
+  margin: 24rpx 0;
+}
+
+/* ---------- 菜品缩略图 ---------- */
+.dish-thumb {
+  width: 96rpx;
+  height: 96rpx;
+  border: 3rpx solid #1A1A1A;
+  border-radius: 6rpx;
+  background: #FFF8E7;
+  flex-shrink: 0;
+}
+
+.dish-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 10rpx 0;
+  border-bottom: 2rpx dotted rgba(26, 26, 26, 0.15);
+}
+
+.dish-row:last-child { border-bottom: none; }
+
+.dish-info { flex: 1; min-width: 0; }
+.dish-name { font-size: 28rpx; font-weight: 700; }
+
+/* ---------- 营养数据面板 ---------- */
+.nutri {
+  display: flex;
+  justify-content: space-between;
+  border: 3rpx solid #1A1A1A;
+  border-radius: 6rpx;
+  background: #FFF8E7;
+  overflow: hidden;
+}
+
+.nutri-item {
+  text-align: center;
+  flex: 1;
+  padding: 14rpx 0;
+  border-right: 3rpx solid rgba(26, 26, 26, 0.15);
+}
+
+.nutri-item:last-child { border-right: none; }
+.nutri-v { font-size: 32rpx; font-weight: 900; color: #D94E1E; line-height: 1.2; }
+.nutri-k { font-size: 22rpx; color: #7A6A55; margin-top: 2rpx; }
+
+/* ---------- 评分构成 ---------- */
+.bd-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 22rpx;
+  padding: 2rpx 0;
+}
+
+/* ---------- 价格签 ---------- */
+.price {
+  font-size: 34rpx;
+  font-weight: 900;
+  color: #D94E1E;
+  text-shadow: 2rpx 2rpx 0 #FFC93C;
+}
+
+/* ---------- 错误提示框 ---------- */
+.card-error {
+  border-color: #1A1A1A;
+  background: #FFE9E9;
+}
+
+/* ---------- 顶部日期条 ---------- */
+.date-bar {
+  display: flex;
+  align-items: baseline;
+  gap: 16rpx;
+  margin-bottom: 12rpx;
+}
+
+.date-main { font-size: 40rpx; font-weight: 900; letter-spacing: 2rpx; }
+.date-week {
+  font-size: 26rpx;
+  font-weight: 800;
+  padding: 2rpx 14rpx;
+  background: #1A1A1A;
+  color: #FFC93C;
+  transform: skewX(-10deg);
+}
+
+/* ---------- 分镜序号 ---------- */
+.rank {
+  display: inline-block;
+  min-width: 52rpx;
+  height: 52rpx;
+  line-height: 52rpx;
+  text-align: center;
+  background: #1A1A1A;
+  color: #FFC93C;
+  font-size: 32rpx;
+  font-weight: 900;
+  border-radius: 6rpx;
+  transform: rotate(-4deg);
+  flex-shrink: 0;
+}
+
+.rec-head { display: flex; align-items: flex-start; gap: 16rpx; }
+.rec-title { font-size: 32rpx; font-weight: 800; line-height: 1.35; flex: 1; }
+
+/* ---------- 菜品配图 ---------- */
+.rec-photo {
+  width: 100%;
+  height: 320rpx;
+  border: 4rpx solid #1A1A1A;
+  border-radius: 6rpx;
+  background: #FFF8E7;
+  margin-bottom: 20rpx;
+  display: block;
+}
+
+.dish-photo {
+  width: 100%;
+  height: 240rpx;
+  border: 3rpx solid #1A1A1A;
+  border-radius: 6rpx;
+  background: #FFF8E7;
+  display: block;
+}
+
+/* ---------- 滑块 ---------- */
+slider { margin: 12rpx 0; }
+
+/* ---------- 页脚说明 ---------- */
+.foot-note {
+  text-align: center;
+  padding: 32rpx 16rpx;
+  font-size: 22rpx;
+  color: #7A6A55;
+}

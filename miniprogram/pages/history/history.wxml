@@ -1,0 +1,30 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title"><text>本月概况</text></view>
+    <view class="row">
+      <view>本月已记录</view>
+      <view style="color:#2b6cb0;font-weight:600;">{{monthCount}} 餐</view>
+    </view>
+    <view class="row">
+      <view>不重复组合</view>
+      <view style="color:#2b6cb0;font-weight:600;">{{uniqueCount}} 种</view>
+    </view>
+  </view>
+
+  <view wx:if="{{items.length === 0}}" class="card">
+    <view class="muted">还没有记录。在「今天吃什么」里选一个，就会记在这里。</view>
+  </view>
+
+  <view wx:for="{{items}}" wx:key="key" class="card">
+    <view class="row">
+      <view style="font-weight:600;flex:1;">{{item.name}}</view>
+      <view style="color:#2b6cb0;">¥{{item.price}}</view>
+    </view>
+    <view class="muted" style="margin-top:8rpx;">
+      {{item.date}} {{item.weekday}}{{item.isWeekend ? ' · 周末不计入工作日去重' : ''}} · {{item.mealType}} · {{item.kcal}}kcal
+    </view>
+  </view>
+
+  <button wx:if="{{items.length > 0}}" class="btn-ghost" bindtap="onClear">清空记录</button>
+  <view style="height:40rpx;"></view>
+</view>

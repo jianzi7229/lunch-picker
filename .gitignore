@@ -1,0 +1,6 @@
+# 开发产物，不入版本控制
+preview-qr.png
+preview-info.json
+
+# 系统文件
+.DS_Store

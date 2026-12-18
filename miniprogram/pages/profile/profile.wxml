@@ -1,0 +1,127 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title"><text>过敏原 / 忌口</text></view>
+    <view class="muted" style="margin-bottom:16rpx;">选中的会被完全排除，不会出现在推荐里。</view>
+    <view>
+      <view wx:for="{{allergenOptions}}" wx:key="*this"
+        class="tag {{profile.excluded_allergens.indexOf(item) >= 0 ? 'tag-on' : ''}}"
+        data-v="{{item}}" bindtap="onToggleAllergen">{{item}}</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>不想吃的</text></view>
+    <view class="muted" style="margin-bottom:16rpx;">按口味标签排除，比如不吃辣、不想喝汤。</view>
+    <view>
+      <view wx:for="{{tagOptions}}" wx:key="*this"
+        class="tag {{profile.excluded_tags.indexOf(item) >= 0 ? 'tag-on' : ''}}"
+        data-v="{{item}}" bindtap="onToggleTag">{{item}}</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>不想吃的菜系</text></view>
+    <view class="muted" style="margin-bottom:16rpx;">整道菜所属菜系被排除时，含有它的组合不推荐。</view>
+    <view>
+      <view wx:for="{{cuisineOptions}}" wx:key="*this"
+        class="tag {{profile.excluded_cuisines.indexOf(item) >= 0 ? 'tag-on' : ''}}"
+        data-v="{{item}}" bindtap="onToggleCuisine">{{item}}</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>预算</text></view>
+    <view class="row">
+      <view>每餐上限</view>
+      <view style="color:#2b6cb0;font-weight:600;">¥{{budget}}</view>
+    </view>
+    <slider min="15" max="60" step="5" value="{{budget}}" bindchange="onBudgetChange" activeColor="#2b6cb0" />
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>每月重复上限</text></view>
+    <view class="muted" style="margin-bottom:16rpx;">组合与单个菜品都受限制，超出后本月不再推荐。</view>
+    <view class="row">
+      <view>每个组合每月最多</view>
+      <view style="color:#2b6cb0;font-weight:600;">{{monthlyQuota}} 次</view>
+    </view>
+    <slider min="1" max="4" step="1" value="{{monthlyQuota}}" bindchange="onQuotaChange" activeColor="#2b6cb0" />
+    <view class="divider"></view>
+    <view class="row">
+      <view>每个菜品每月最多</view>
+      <view style="color:#2b6cb0;font-weight:600;">{{monthlyQuotaDish}} 次</view>
+    </view>
+    <slider min="1" max="4" step="1" value="{{monthlyQuotaDish}}" bindchange="onQuotaDishChange" activeColor="#2b6cb0" />
+    <view class="divider"></view>
+    <view class="row">
+      <view>主食单独上限</view>
+      <view style="color:#2b6cb0;font-weight:600;">{{stapleQuota}} 次</view>
+    </view>
+    <slider min="2" max="12" step="1" value="{{stapleQuota}}" bindchange="onStapleQuotaChange" activeColor="#2b6cb0" />
+    <view class="muted" style="margin-top:12rpx;">主食每餐必有，限次过低会直接无解，所以单独给一个更宽的上限。</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>配额统计口径</text></view>
+    <view class="muted" style="margin-bottom:16rpx;">决定「每月次数」从哪天开始重新算。</view>
+    <view>
+      <view wx:for="{{quotaWindowOptions}}" wx:key="value"
+        class="tag {{profile.quota_window === item.value ? 'tag-on' : ''}}"
+        data-v="{{item.value}}" bindtap="onQuotaWindowTap">{{item.label}}</view>
+    </view>
+    <block wx:if="{{profile.quota_window === 'rolling'}}">
+      <view class="divider"></view>
+      <view class="row">
+        <view>统计最近天数</view>
+        <view style="color:#2b6cb0;font-weight:600;">{{quotaWindowDays}} 天</view>
+      </view>
+      <slider min="7" max="90" step="1" value="{{quotaWindowDays}}" bindchange="onQuotaWindowDaysChange" activeColor="#2b6cb0" />
+      <view class="muted" style="margin-top:12rpx;">滚动口径下，次数不会在每月 1 日清零。</view>
+    </block>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>周内去重</text></view>
+    <view class="row">
+      <view>周末也算进去重</view>
+      <switch checked="{{profile.include_weekend}}" bindchange="onIncludeWeekendChange" color="#2b6cb0" />
+    </view>
+    <view class="muted" style="margin-top:12rpx;">
+      关闭时（默认）：周内不重复只统计周一到周五，周末吃什么不影响下一周。
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>长期避开的外卖类型</text></view>
+    <view class="muted" style="margin-bottom:16rpx;">
+      这里的类型会被一直避开；首页那栏「最近吃过的类型」只影响当次推荐。
+    </view>
+    <view>
+      <view wx:for="{{mealTypeOptions}}" wx:key="*this"
+        class="tag {{profile.avoid_meal_types.indexOf(item) >= 0 ? 'tag-on' : ''}}"
+        data-v="{{item}}" bindtap="onToggleMealType">{{item}}</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>身体活动水平</text></view>
+    <view class="muted" style="margin-bottom:16rpx;">用于计算午餐能量目标区间。</view>
+    <view>
+      <view wx:for="{{energyOptions}}" wx:key="value"
+        class="tag {{profile.energy_level === item.value ? 'tag-on' : ''}}"
+        data-v="{{item.value}}" bindtap="onEnergyTap">{{item.label}}</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>性别</text></view>
+    <view class="muted" style="margin-bottom:16rpx;">仅用于能量基准（男 2250 / 女 1800 kcal）。</view>
+    <radio-group bindchange="onSexChange">
+      <label class="row"><radio value="1" checked="{{profile.sex_male}}" color="#2b6cb0" />男</label>
+      <label class="row"><radio value="0" checked="{{!profile.sex_male}}" color="#2b6cb0" />女</label>
+    </radio-group>
+  </view>
+
+  <button class="btn-ghost" bindtap="onGoAbout">关于与数据来源</button>
+  <view style="height:40rpx;"></view>
+</view>

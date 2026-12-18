@@ -1,0 +1,78 @@
+/* 首页专属样式（通用样式见 app.wxss） */
+
+/* ---------- 小漫画分格 ---------- */
+.comic-strip {
+  display: flex;
+  gap: 10rpx;
+  margin-top: 24rpx;
+}
+
+.comic-panel {
+  flex: 1;
+  min-width: 0;
+  border: 4rpx solid #1A1A1A;
+  border-radius: 4rpx;
+  background: #FFF8E7;
+  padding: 8rpx 8rpx 10rpx;
+  position: relative;
+  box-shadow: 4rpx 4rpx 0 #1A1A1A;
+}
+
+/* 相邻分格轻微错位，制造手绘分镜感 */
+.comic-panel:nth-child(even) { transform: translateY(6rpx); }
+
+.comic-art {
+  width: 100%;
+  height: 150rpx;
+  display: block;
+}
+
+/* 真实菜品配图：固定比例裁切，避免不同来源长宽比撑乱分格 */
+.comic-photo {
+  width: 100%;
+  height: 150rpx;
+  display: block;
+  background: #FFF8E7;
+}
+
+.comic-cap {
+  font-size: 24rpx;
+  font-weight: 800;
+  line-height: 1.3;
+  margin-top: 6rpx;
+  /* 名称过长时截断，避免分格被撑高 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* 本月次数角标 */
+.comic-count {
+  position: absolute;
+  top: -6rpx;
+  right: -6rpx;
+  min-width: 44rpx;
+  padding: 0 8rpx;
+  height: 30rpx;
+  line-height: 30rpx;
+  text-align: center;
+  background: #FFC93C;
+  border: 3rpx solid #1A1A1A;
+  border-radius: 4rpx;
+  font-size: 20rpx;
+  font-weight: 900;
+}
+
+/* ---------- 旁白框 ---------- */
+.caption {
+  margin-top: 24rpx;
+  padding: 14rpx 20rpx;
+  border: 3rpx solid #1A1A1A;
+  border-left: 12rpx solid #FFC93C;
+  background: #FFF8E7;
+  font-size: 26rpx;
+  font-weight: 600;
+  line-height: 1.5;
+}
