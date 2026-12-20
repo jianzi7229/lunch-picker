@@ -31,11 +31,23 @@ for (const page of app.pages) {
   // wxss 可选，但缺了就用全局样式
 }
 
-// 2) tabBar 的 pagePath 必须都在 pages 里
+// 2) tabBar 的 pagePath 必须都在 pages 里；图标若声明了必须真实存在
 console.log('=== 2. tabBar 一致性 ===');
 if (app.tabBar && app.tabBar.list) {
   for (const t of app.tabBar.list) {
     check(app.pages.includes(t.pagePath), `tabBar ${t.pagePath} 在 pages 中`);
+    for (const key of ['iconPath', 'selectedIconPath']) {
+      if (!t[key]) continue;
+      const p = path.join(ROOT, t[key]);
+      check(fs.existsSync(p), `tabBar 图标存在 ${t[key]} :: ${t[key]}`);
+      if (fs.existsSync(p)) {
+        const buf = fs.readFileSync(p);
+        check(
+          buf.length > 8 && buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+          `tabBar 图标是合法 PNG ${t[key]}`
+        );
+      }
+    }
   }
 }
 

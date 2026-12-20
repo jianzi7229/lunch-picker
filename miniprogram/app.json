@@ -14,13 +14,28 @@
   },
   "tabBar": {
     "color": "#8a8f99",
-    "selectedColor": "#2b6cb0",
-    "backgroundColor": "#ffffff",
+    "selectedColor": "#FF6B35",
+    "backgroundColor": "#FFF8E7",
     "borderStyle": "black",
     "list": [
-      { "pagePath": "pages/index/index", "text": "今天吃什么" },
-      { "pagePath": "pages/history/history", "text": "记录" },
-      { "pagePath": "pages/profile/profile", "text": "我的偏好" }
+      {
+        "pagePath": "pages/index/index",
+        "text": "今天吃什么",
+        "iconPath": "images/tabbar/home.png",
+        "selectedIconPath": "images/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/history/history",
+        "text": "记录",
+        "iconPath": "images/tabbar/history.png",
+        "selectedIconPath": "images/tabbar/history-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的偏好",
+        "iconPath": "images/tabbar/profile.png",
+        "selectedIconPath": "images/tabbar/profile-active.png"
+      }
     ]
   },
   "style": "v2",
