@@ -2,5 +2,8 @@
 preview-qr.png
 preview-info.json
 
+# 本地私有配置（含本机 AppID、路径等），不入版本控制
+miniprogram/project.private.config.json
+
 # 系统文件
 .DS_Store
