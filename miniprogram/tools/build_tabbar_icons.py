@@ -9,6 +9,9 @@
 
 渲染方式：4 倍超采样后降采样，得到抗锯齿边缘（漫画风硬边但仍需基本平滑）。
 
+坐标约定：全部用归一化坐标 [0,1]，由 px()/py() 换算到超采样画布。
+      圆形/线段用实心几何叠加，不用描边近似，避免线宽失控。
+
 用法：python3 tools/build_tabbar_icons.py
 """
 import math
@@ -29,9 +32,7 @@ GRAY = (138, 143, 153, 255)      # 未选中态，对齐 app.json tabBar color
 ORANGE = (255, 107, 53, 255)     # 选中态，主色
 YELLOW = (255, 201, 60, 255)
 GREEN = (92, 196, 105, 255)
-RED = (255, 71, 87, 255)
-PAPER = (255, 248, 231, 255)
-CLEAR = (0, 0, 0, 0)
+WHITE = (255, 255, 255, 255)
 
 
 class Canvas:
@@ -40,59 +41,54 @@ class Canvas:
     def __init__(self, w, h):
         self.w = w
         self.h = h
-        self.px = [[CLEAR] * w for _ in range(h)]
+        self.px = [[(0, 0, 0, 0)] * w for _ in range(h)]
 
-    def _blend(self, x, y, color):
+    def set(self, x, y, color):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.px[y][x] = color
+
+    def blend(self, x, y, color):
+        """半透明混合；alpha=0 时表示「擦除」。"""
         if not (0 <= x < self.w and 0 <= y < self.h):
             return
         r, g, b, a = color
+        if a == 0:
+            self.px[y][x] = (0, 0, 0, 0)
+            return
         if a == 255:
             self.px[y][x] = (r, g, b, 255)
             return
         dr, dg, db, da = self.px[y][x]
         sa = a / 255.0
-        na = sa + (da / 255.0) * (1 - sa)
+        daf = da / 255.0
+        na = sa + daf * (1 - sa)
         if na == 0:
-            self.px[y][x] = CLEAR
+            self.px[y][x] = (0, 0, 0, 0)
             return
-        nr = (r * sa + dr * (da / 255.0) * (1 - sa)) / na
-        ng = (g * sa + dg * (da / 255.0) * (1 - sa)) / na
-        nb = (b * sa + db * (da / 255.0) * (1 - sa)) / na
+        nr = (r * sa + dr * daf * (1 - sa)) / na
+        ng = (g * sa + dg * daf * (1 - sa)) / na
+        nb = (b * sa + db * daf * (1 - sa)) / na
         self.px[y][x] = (int(nr), int(ng), int(nb), int(na * 255))
 
-    def rect(self, x0, y0, x1, y1, color):
-        for y in range(int(y0), int(y1)):
-            for x in range(int(x0), int(x1)):
-                self._blend(x, y, color)
+    def rect_t(self, cx, cy, w, h, color):
+        """以中心定位的实心矩形。"""
+        for y in range(int(cy - h / 2), int(cy + h / 2) + 1):
+            for x in range(int(cx - w / 2), int(cx + w / 2) + 1):
+                self.blend(x, y, color)
 
     def circle(self, cx, cy, r, color):
         r2 = r * r
         for y in range(int(cy - r) - 1, int(cy + r) + 2):
-            for x in range(int(cx - r) - 1, int(cx + r) + 2):
+            dy2 = (y - cy) ** 2
+            if dy2 > r2:
+                continue
+            dx = math.sqrt(max(r2 - dy2, 0.0))
+            for x in range(int(cx - dx) - 1, int(cx + dx) + 2):
                 if (x - cx) ** 2 + (y - cy) ** 2 <= r2:
-                    self._blend(x, y, color)
-
-    def ring(self, cx, cy, r, thick, color):
-        ro = r + thick / 2.0
-        ri = r - thick / 2.0
-        for y in range(int(cy - ro) - 1, int(cy + ro) + 2):
-            for x in range(int(cx - ro) - 1, int(cx + ro) + 2):
-                d2 = (x - cx) ** 2 + (y - cy) ** 2
-                if ri * ri <= d2 <= ro * ro:
-                    self._blend(x, y, color)
-
-    def line(self, x0, y0, x1, y1, thick, color):
-        dx, dy = x1 - x0, y1 - y0
-        steps = int(max(abs(dx), abs(dy))) + 1
-        half = thick / 2.0
-        for i in range(steps + 1):
-            t = i / steps
-            x = x0 + dx * t
-            y = y0 + dy * t
-            self.circle(x, y, half, color)
+                    self.blend(x, y, color)
 
     def poly(self, pts, color):
-        """扫描线填充多边形。"""
+        """扫描线填充多边形（pts 为像素坐标）。"""
         if len(pts) < 3:
             return
         ys = [p[1] for p in pts]
@@ -107,7 +103,19 @@ class Canvas:
             xs.sort()
             for i in range(0, len(xs) - 1, 2):
                 for x in range(int(math.ceil(xs[i])), int(xs[i + 1])):
-                    self._blend(x, y, color)
+                    self.blend(x, y, color)
+
+    def stroke(self, pts, width, color, closed=False):
+        """折线描边：沿线段铺实心圆点。"""
+        seq = list(pts) + ([pts[0]] if closed else [])
+        r = width / 2.0
+        for (x0, y0), (x1, y1) in zip(seq, seq[1:]):
+            dx, dy = x1 - x0, y1 - y0
+            length = math.hypot(dx, dy)
+            steps = max(int(length / max(r * 0.4, 1)), 1)
+            for i in range(steps + 1):
+                t = i / steps
+                self.circle(x0 + dx * t, y0 + dy * t, r, color)
 
     def downsample(self, factor):
         out = Canvas(self.w // factor, self.h // factor)
@@ -123,7 +131,7 @@ class Canvas:
                         b += pb * pa
                         a += pa
                 if a == 0:
-                    out.px[y][x] = CLEAR
+                    out.px[y][x] = (0, 0, 0, 0)
                 else:
                     out.px[y][x] = (r // a, g // a, b // a, a // n)
         return out
@@ -152,105 +160,108 @@ class Canvas:
         )
 
 
-# ---------- 图形（在 0..1 归一化坐标里画，再乘 W） ----------
+def px(nx: float) -> float:
+    return nx * W
+
+
+def py(ny: float) -> float:
+    return ny * W
+
+
+# ---------- 图形 ----------
 
 def draw_bowl(c: Canvas, main, accent) -> None:
     """今天吃什么：一碗饭 + 热气。"""
-    S = W
+    # 碗身：上宽下窄梯形
+    c.poly(
+        [
+            (px(0.15), py(0.52)),
+            (px(0.85), py(0.52)),
+            (px(0.68), py(0.82)),
+            (px(0.32), py(0.82)),
+        ],
+        main,
+    )
+    # 碗口（加粗一条线）
+    c.stroke([(px(0.13), py(0.52)), (px(0.87), py(0.52))], W * 0.075, main)
+    # 碗身高光（强调色）
+    c.poly(
+        [
+            (px(0.40), py(0.60)),
+            (px(0.60), py(0.60)),
+            (px(0.545), py(0.74)),
+            (px(0.455), py(0.74)),
+        ],
+        accent,
+    )
 
-    def P(x, y):
-        return x * S, y * S
-
-    # 碗身（上宽下窄的梯形）
-    x0, y0 = P(0.16, 0.52)
-    x1, y1 = P(0.84, 0.52)
-    x2, y2 = P(0.68, 0.80)
-    x3, y3 = P(0.32, 0.80)
-    c.poly([(x0, y0), (x1, y1), (x2, y2), (x3, y3)], main)
-
-    # 碗口
-    c.line(x0, y0, x1, y1, S * 0.075, main)
-
-    # 碗底高光（黄）
-    hx0, hy0 = P(0.38, 0.60)
-    hx1, hy1 = P(0.62, 0.60)
-    hx2, hy2 = P(0.55, 0.72)
-    hx3, hy3 = P(0.45, 0.72)
-    c.poly([(hx0, hy0), (hx1, hy1), (hx2, hy2), (hx3, hy3)], accent)
-
-    # 热气（三道弧线，用短线段近似）
-    for i, (sx, top, bot) in enumerate(((0.34, 0.14, 0.44), (0.50, 0.08, 0.42), (0.66, 0.14, 0.44))):
-        px, _ = P(sx, 0)
-        ty0, _ = P(0, top)
-        ty1, _ = P(0, bot)
+    # 热气：三道短弧线（每道 1 个周期，幅度小，竖直向上）
+    for sx, top, bot in ((0.33, 0.16, 0.44), (0.50, 0.10, 0.44), (0.67, 0.16, 0.44)):
         pts = []
-        steps = 10
+        steps = 20
         for k in range(steps + 1):
             t = k / steps
-            y = ty0 + (ty1 - ty0) * t
-            x = px + math.sin(t * math.pi * 2) * S * 0.035
+            y = py(top + (bot - top) * t)
+            x = px(sx) + math.sin(t * math.pi) * W * 0.028
             pts.append((x, y))
-        for a, b in zip(pts, pts[1:]):
-            c.line(a[0], a[1], b[0], b[1], S * 0.035, main)
+        c.stroke(pts, W * 0.042, main)
 
 
 def draw_notebook(c: Canvas, main, accent) -> None:
     """记录：清单 + 勾。"""
-    S = W
-
-    def P(x, y):
-        return x * S, y * S
-
-    # 本子外框
-    x0, y0 = P(0.24, 0.14)
-    x1, y1 = P(0.78, 0.14)
-    x2, y2 = P(0.78, 0.86)
-    x3, y3 = P(0.24, 0.86)
-    c.line(x0, y0, x1, y1, S * 0.055, main)
-    c.line(x1, y1, x2, y2, S * 0.055, main)
-    c.line(x2, y2, x3, y3, S * 0.055, main)
-    c.line(x3, y3, x0, y0, S * 0.055, main)
-
+    # 本子外框（圆角矩形用描边近似）
+    c.stroke(
+        [
+            (px(0.26), py(0.13)),
+            (px(0.78), py(0.13)),
+            (px(0.78), py(0.87)),
+            (px(0.26), py(0.87)),
+        ],
+        W * 0.055,
+        main,
+        closed=True,
+    )
     # 装订线
-    bx0, by = P(0.32, 0.10)
-    bx1, _ = P(0.32, 0.90)
-    c.line(bx0, by, bx1, by, S * 0.05, main)
+    c.stroke([(px(0.34), py(0.10)), (px(0.34), py(0.90))], W * 0.05, main)
 
     # 三条记录线
     for i in range(3):
-        ly0, _ = P(0, 0.34 + i * 0.16)
-        ly1, _ = P(0, 0.34 + i * 0.16)
-        lx0, _ = P(0.42, 0)
-        lx1, _ = P(0.68, 0)
-        c.line(lx0, ly0, lx1, ly1, S * 0.045, main)
+        y = py(0.34 + i * 0.17)
+        c.stroke([(px(0.45), y), (px(0.69), y)], W * 0.042, main)
 
     # 第一个勾（强调色）
-    kx0, ky0 = P(0.36, 0.30)
-    kx1, ky1 = P(0.43, 0.38)
-    kx2, ky2 = P(0.54, 0.22)
-    c.line(kx0, ky0, kx1, ky1, S * 0.055, accent)
-    c.line(kx1, ky1, kx2, ky2, S * 0.055, accent)
+    c.stroke(
+        [
+            (px(0.375), py(0.31)),
+            (px(0.44), py(0.39)),
+            (px(0.565), py(0.22)),
+        ],
+        W * 0.055,
+        accent,
+    )
 
 
 def draw_gear(c: Canvas, main, accent) -> None:
-    """我的偏好：齿轮。"""
-    S = W
-    cx = cy = S * 0.5
-    teeth = 8
-    outer = S * 0.34
-    inner = S * 0.245
+    """我的偏好：齿轮（环 + 中心轴 + 四个齿）。"""
+    cx = cy = W * 0.5
+    outer = W * 0.34
 
-    pts = []
-    for i in range(teeth * 2):
-        ang = (i / (teeth * 2)) * math.pi * 2 - math.pi / 2
-        # 每个齿：外半径出现 1/3 周期
-        r = outer if (i % 4) in (0, 1) else inner
-        pts.append((cx + math.cos(ang) * r, cy + math.sin(ang) * r))
-    c.poly(pts, main)
+    # 齿：上下左右四个矩形凸起
+    tooth_w = W * 0.13
+    tooth_h = W * 0.10
+    for cx_t, cy_t in (
+        (cx, cy - outer), (cx, cy + outer),
+        (cx - outer, cy), (cx + outer, cy),
+    ):
+        c.rect_t(cx_t, cy_t, tooth_w, tooth_h, main)
 
-    # 中心孔
-    c.circle(cx, cy, S * 0.085, CLEAR)
-    c.ring(cx, cy, S * 0.085, S * 0.035, accent)
+    # 齿轮主体圆
+    c.circle(cx, cy, outer - tooth_h * 0.4, main)
+
+    # 中心孔：擦除成透明
+    c.circle(cx, cy, W * 0.115, (0, 0, 0, 0))
+    # 中心轴（强调色实心小圆）
+    c.circle(cx, cy, W * 0.055, accent)
 
 
 def write_png(path: str, c: Canvas) -> None:
@@ -265,7 +276,7 @@ def main() -> None:
     print("生成 tabBar 图标：")
 
     c = Canvas(W, W)
-    draw_bowl(c, GRAY, (255, 255, 255, 90))
+    draw_bowl(c, GRAY, WHITE)
     write_png(os.path.join(OUT, "home.png"), c)
 
     c = Canvas(W, W)
@@ -273,7 +284,7 @@ def main() -> None:
     write_png(os.path.join(OUT, "home-active.png"), c)
 
     c = Canvas(W, W)
-    draw_notebook(c, GRAY, (255, 255, 255, 90))
+    draw_notebook(c, GRAY, WHITE)
     write_png(os.path.join(OUT, "history.png"), c)
 
     c = Canvas(W, W)
@@ -281,7 +292,7 @@ def main() -> None:
     write_png(os.path.join(OUT, "history-active.png"), c)
 
     c = Canvas(W, W)
-    draw_gear(c, GRAY, (255, 255, 255, 90))
+    draw_gear(c, GRAY, WHITE)
     write_png(os.path.join(OUT, "profile.png"), c)
 
     c = Canvas(W, W)
