@@ -2,26 +2,72 @@
   <view class="card">
     <view class="card-title"><text>这个工具做什么</text></view>
     <view>帮你决定今天午餐吃什么。规则是：周一到周五不重复同一组合，组合与单个菜品都受每月次数上限，同时满足营养搭配、预算与忌口。</view>
+    <view class="muted" style="margin-top:12rpx;">
+      它是一个本地的小程序（本地规则计算的小工具），全部判断在你的手机上完成，不联网、不上传、不建账号。
+    </view>
   </view>
 
   <view class="card">
     <view class="card-title"><text>数据说明</text></view>
     <view>内置 {{dishCount}} 个菜品、{{recipeCount}} 个组合。</view>
-    <view style="margin-top:12rpx;color:#c05621;">
-      营养值为按《中国食物成分表》条目与常见外卖份量的人工估算，非实测值，仅供参考。
-    </view>
     <view class="muted" style="margin-top:12rpx;">营养规则依据《中国居民膳食指南（2022）》平衡膳食八准则。</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>营养数据免责声明</text></view>
+
+    <view class="muted" style="margin-bottom:16rpx;">请在使用前完整阅读本段。</view>
+
+    <view style="font-weight:700;">一、数据来源与性质</view>
+    <view class="muted" style="margin-top:8rpx;">
+      本小程序展示的营养数值，依据《中国食物成分表》对应条目，结合常见外卖餐品的实际份量，由开发者人工估算得出。
+      这些数值<text style="color:#c05621;">不是实测值、不是检测报告，也不是任何机构出具的营养评价</text>。
+      实际外卖餐品的食材、克重、烹调方式、用油与调味量因商家而异，同一道菜在不同店铺的营养含量可能相差很大。
+    </view>
+
+    <view style="font-weight:700;margin-top:24rpx;">二、计算口径</view>
+    <view class="muted" style="margin-top:8rpx;">
+      能量区间按性别与身体活动水平的通用基准估算，仅用于给出一个粗略的参考范围，不是为你量身定制的能量处方。
+      钠、油、糖的筛选阈值取自一般人群的膳食参考值，<text style="color:#c05621;">不代表任何疾病人群的限量标准</text>。
+    </view>
+
+    <view style="font-weight:700;margin-top:24rpx;">三、用途边界</view>
+    <view class="muted" style="margin-top:8rpx;">
+      本小程序提供的搭配建议<text style="color:#c05621;">仅供日常饮食选择的参考</text>，
+      不构成营养治疗方案、膳食处方、疾病诊断依据或医疗建议，
+      不适用于妊娠期、哺乳期、慢性病、术后恢复期、食物过敏人群的个体化饮食安排。
+      如你有上述情况，请遵医嘱或咨询注册营养师，不要以本工具的输出代替专业意见。
+    </view>
+
+    <view style="font-weight:700;margin-top:24rpx;">四、不做承诺</view>
+    <view class="muted" style="margin-top:8rpx;">
+      本小程序不宣称任何搭配能治疗、预防或改善疾病，也不承诺达到减重、降压、降脂、控糖等健康目标。
+      工具展示的「高蛋白」「清淡」等标签是对菜品构成的客观描述，不是功效评价。
+    </view>
+
+    <view style="font-weight:700;margin-top:24rpx;">五、你的责任</view>
+    <view class="muted" style="margin-top:8rpx;">
+      你在「我的偏好」中填写的忌口与过敏原信息需要自行核对。本程序按你填写的内容过滤，
+      <text style="color:#c05621;">不对过敏信息的完整性、正确性负责，也不代替你对食物成分的判断</text>。
+      若你对某食材过敏，请以商家实际配料与包装标示为准。
+    </view>
   </view>
 
   <view class="card">
     <view class="card-title"><text>隐私</text></view>
     <view>本小程序不发起任何网络请求。你的偏好与点餐记录只保存在本机存储中，不会上传。</view>
-    <view class="muted" style="margin-top:12rpx;">不采集设备信息、位置或任何个人身份数据。</view>
+    <view class="muted" style="margin-top:12rpx;">
+      不采集设备信息、位置或任何个人身份数据，不接入第三方统计与广告 SDK，无账号体系。
+      你可以在「记录」页清空点餐记录，在「我的偏好」页重置偏好。
+    </view>
   </view>
 
   <view class="card">
     <view class="card-title"><text>不提供</text></view>
     <view>本工具只帮你做决定，不提供外卖下单或跳转功能。下单请自行在常用平台完成。</view>
+    <view class="muted" style="margin-top:12rpx;">
+      不提供食谱定制、食材代购、配餐配送、营养师咨询等服务。
+    </view>
   </view>
 
   <view class="card">
@@ -31,5 +77,7 @@
     <view>· 营养数据为估算，不用于医疗或疾病管理用途。</view>
   </view>
 
-  <view class="muted" style="text-align:center;padding:32rpx 0;">版本 {{version}}</view>
+  <view class="foot-note">
+    版本 {{version}} · 营养数据仅为估算参考
+  </view>
 </view>
