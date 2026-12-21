@@ -160,4 +160,23 @@ Page({
   onGoAbout() {
     wx.navigateTo({ url: '/pages/about/about' });
   },
+
+  /**
+   * 重置全部偏好为默认值。
+   * 隐私保护指引承诺用户可删除全部偏好数据，这个入口就是承诺的落点。
+   */
+  onResetProfile() {
+    wx.showModal({
+      title: '重置偏好',
+      content: '会将全部偏好恢复为默认值（预算 40 元、每月每组合 2 次、每菜品 2 次、主食 6 次等）。你的点餐记录不受影响。此操作不可恢复。',
+      confirmText: '重置',
+      confirmColor: '#e53e3e',
+      success: (res) => {
+        if (!res.confirm) return;
+        store.clearProfile();
+        this.load();
+        wx.showToast({ title: '已重置', icon: 'success' });
+      },
+    });
+  },
 });

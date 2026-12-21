@@ -122,6 +122,8 @@
     </radio-group>
   </view>
 
+  <button class="btn-ghost" bindtap="onResetProfile">重置偏好</button>
+  <view style="height:20rpx;"></view>
   <button class="btn-ghost" bindtap="onGoAbout">关于与数据来源</button>
   <view style="height:40rpx;"></view>
 </view>

@@ -72,6 +72,17 @@ function clearHistory() {
   } catch (e) { return false; }
 }
 
+/**
+ * 清空全部偏好设置，恢复默认值。
+ * 隐私保护指引里承诺用户可删除全部偏好数据，这个入口就是承诺的落点。
+ */
+function clearProfile() {
+  try {
+    wx.removeStorageSync(K_PROFILE);
+    return true;
+  } catch (e) { return false; }
+}
+
 module.exports = {
   defaultProfile,
   loadProfile,
@@ -79,4 +90,5 @@ module.exports = {
   loadHistory,
   saveHistory,
   clearHistory,
+  clearProfile,
 };
